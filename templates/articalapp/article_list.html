@@ -1,0 +1,104 @@
+{% extends "articalapp/base.html" %}
+
+{% block title %}Latest Articles | Article Hub{% endblock %}
+{% block meta_description %}Read practical stories and expert perspectives on technology, design, business, lifestyle, and science.{% endblock %}
+
+{% block content %}
+<div class="container">
+<section class="hero">
+    <div class="hero-copy">
+        <p class="eyebrow"><span></span> Independent perspectives</p>
+        <h1>Ideas that move<br><em>work and life forward.</em></h1>
+        <p class="hero-deck">Clear reporting, practical guidance, and considered ideas for the people shaping what comes next.</p>
+    </div>
+    <div class="hero-search">
+        <form class="search-form" method="get" role="search">
+            <label class="sr-only" for="site-search">Search articles</label>
+            <input id="site-search" type="search" name="q" value="{{ query }}" placeholder="Search stories, topics, or ideas">
+            <button type="submit" aria-label="Search">Search <span aria-hidden="true">&rarr;</span></button>
+        </form>
+    </div>
+</section>
+
+<nav class="category-row" aria-label="Article categories">
+    <a class="category-pill {% if not request.GET.category %}active{% endif %}"
+       href="{% url 'articalapp:article_list' %}">All</a>
+    {% for category in categories %}
+        <a class="category-pill {% if request.GET.category == category.slug %}active{% endif %}"
+           href="?category={{ category.slug }}">{{ category.name }}</a>
+    {% endfor %}
+</nav>
+
+{% if featured_article and not query and not request.GET.category %}
+<section class="featured-section" aria-labelledby="featured-heading">
+    <article class="featured-card">
+            <a class="featured-image" href="{{ featured_article.get_absolute_url }}" aria-label="{{ featured_article.title }}">
+                {% if featured_article.image %}
+                    <img src="{{ featured_article.image.url }}" alt="{{ featured_article.title }}" fetchpriority="high">
+                {% elif featured_article.image_url %}
+                    <img src="{{ featured_article.image_url }}" alt="{{ featured_article.title }}" fetchpriority="high">
+                {% endif %}
+            </a>
+            <div class="featured-body">
+                <p class="kicker">Editor's selection</p>
+                <p class="category">{{ featured_article.category.name }}</p>
+                <h2 id="featured-heading"><a href="{{ featured_article.get_absolute_url }}">{{ featured_article.title }}</a></h2>
+                <p class="featured-excerpt">{{ featured_article.excerpt }}</p>
+                <div class="meta featured-meta">
+                    <span>By {{ featured_article.author.get_full_name|default:featured_article.author.username }}</span>
+                    <span>{{ featured_article.reading_time }} min read</span>
+                    <time>{{ featured_article.created_at|date:"M j, Y" }}</time>
+                </div>
+            </div>
+    </article>
+</section>
+{% endif %}
+
+<div class="section-heading">
+    <div>
+            <p class="eyebrow">The latest</p>
+            <h2>{% if query %}Results for "{{ query }}"{% elif request.GET.category %}Latest stories{% else %}Explore all stories{% endif %}</h2>
+    </div>
+    {% if query or request.GET.category %}<a class="clear-filter" href="{% url 'articalapp:article_list' %}">Clear filters</a>{% endif %}
+</div>
+<section class="article-grid">
+    {% for article in articles %}
+        <article class="article-card">
+                <a class="card-image" href="{{ article.get_absolute_url }}" aria-label="{{ article.title }}">
+            {% if article.image %}
+                <img src="{{ article.image.url }}" alt="{{ article.title }}" loading="lazy">
+            {% elif article.image_url %}
+                <img src="{{ article.image_url }}" alt="{{ article.title }}" loading="lazy">
+            {% else %}
+                <div class="image-placeholder">{{ article.category.name|slice:":1" }}</div>
+            {% endif %}
+            </a>
+            <div class="card-body">
+                <p class="category">{{ article.category.name }}</p>
+                <h2><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></h2>
+                <p class="card-excerpt">{{ article.excerpt }}</p>
+                <div class="meta">
+                    <span>{{ article.author.get_full_name|default:article.author.username }}</span>
+                    <span>{{ article.reading_time }} min</span>
+                    <time>{{ article.created_at|date:"M j, Y" }}</time>
+                </div>
+            </div>
+        </article>
+    {% empty %}
+        <div class="empty-state">
+            <h2>No articles found</h2>
+            <p>Try a different search or category.</p>
+            <a class="nav-button" href="{% url 'articalapp:article_list' %}">Browse all stories</a>
+        </div>
+    {% endfor %}
+</section>
+
+{% if page_obj.has_other_pages %}
+<nav class="pagination" aria-label="Pagination">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">&larr; Previous</a>{% endif %}
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}">Next &rarr;</a>{% endif %}
+</nav>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "articalapp/base.html" %}
+{% load static %}
+
+{% block title %}Login{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'articalapp/css/auth.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-visual auth-visual-login">
+        <span class="auth-mark">AH</span>
+        <p class="auth-visual-kicker">A little inspiration, every day</p>
+        <h1>Ideas are better when shared.</h1>
+        <p>Find thoughtful stories, fresh perspectives, and the next thing worth reading.</p>
+        <div class="auth-visual-decoration" aria-hidden="true"></div>
+    </div>
+    <div class="auth-panel">
+        <a class="auth-home-link" href="{% url 'articalapp:article_list' %}">&larr; Back to articles</a>
+        <p class="eyebrow">Welcome back</p>
+        <h2>Sign in to your account</h2>
+        <p class="auth-subtitle">Pick up where your curiosity left off.</p>
+        <form class="auth-form" method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="form-field">
+                <label for="{{ form.username.id_for_label }}">Username</label>
+                {{ form.username }}
+                {% for error in form.username.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.password.id_for_label }}">Password</label>
+                {{ form.password }}
+                {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <input type="hidden" name="next" value="{{ next }}">
+            <button class="primary-button" type="submit">Sign in <span aria-hidden="true">&rarr;</span></button>
+        </form>
+        <p class="auth-link">New to Article Hub? <a href="{% url 'articalapp:signup' %}">Create an account</a></p>
+        <p class="auth-terms">By signing in, you agree to keep this a welcoming place for readers.</p>
+    </div>
+</section>
+{% endblock %}

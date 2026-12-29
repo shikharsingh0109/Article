@@ -1,0 +1,68 @@
+{% extends "articalapp/base.html" %}
+
+{% block title %}{{ article.title }}{% endblock %}
+{% block meta_description %}{{ article.excerpt }}{% endblock %}
+
+{% block content %}
+<div class="container">
+<article class="story">
+    <a class="story-back-link" href="{% url 'articalapp:article_list' %}">&larr; All stories</a>
+    <header class="story-header">
+        <a class="story-category" href="{% url 'articalapp:article_list' %}?category={{ article.category.slug }}">{{ article.category.name }}</a>
+        <h1>{{ article.title }}</h1>
+        <p class="story-deck">{{ article.excerpt }}</p>
+        <div class="story-byline">
+            <span class="author-avatar" aria-hidden="true">{{ article.author.username|slice:":1"|upper }}</span>
+            <div>
+                <strong>{{ article.author.get_full_name|default:article.author.username }}</strong>
+                <span>{{ article.created_at|date:"F j, Y" }} &middot; {{ article.reading_time }} min read</span>
+            </div>
+        </div>
+    </header>
+    {% if article.image or article.image_url %}
+        <figure class="story-cover">
+            {% if article.image %}
+                <img class="detail-image" src="{{ article.image.url }}" alt="{{ article.title }}" fetchpriority="high">
+            {% else %}
+                <img class="detail-image" src="{{ article.image_url }}" alt="{{ article.title }}" fetchpriority="high">
+            {% endif %}
+            <figcaption>{{ article.title }}</figcaption>
+        </figure>
+    {% endif %}
+    <div class="story-body">
+        <div class="story-content article-content">{{ article.content|linebreaks }}</div>
+        <aside class="story-aside">
+            <span class="aside-label">Filed under</span>
+            <a href="{% url 'articalapp:article_list' %}?category={{ article.category.slug }}">{{ article.category.name }}</a>
+            <hr>
+            <span class="aside-label">Written by</span>
+            <strong>{{ article.author.get_full_name|default:article.author.username }}</strong>
+            <a class="aside-home-link" href="{% url 'articalapp:article_list' %}">Explore more stories &rarr;</a>
+        </aside>
+    </div>
+</article>
+
+{% if related_articles %}
+<section class="related-section">
+    <p class="eyebrow">Keep reading</p>
+    <h2>Related articles</h2>
+    <div class="related-grid">
+        {% for related in related_articles %}
+            <a class="related-card" href="{{ related.get_absolute_url }}">
+                {% if related.image %}
+                    <img src="{{ related.image.url }}" alt="{{ related.title }}" loading="lazy">
+                {% elif related.image_url %}
+                    <img src="{{ related.image_url }}" alt="{{ related.title }}" loading="lazy">
+                {% endif %}
+                <div>
+                    <p class="category">{{ related.category.name }}</p>
+                    <h3>{{ related.title }}</h3>
+                    <p>{{ related.excerpt|truncatewords:18 }}</p>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+</div>
+{% endblock %}

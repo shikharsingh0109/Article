@@ -1,0 +1,34 @@
+{% extends "articalapp/base.html" %}
+
+{% block title %}Write an article{% endblock %}
+
+{% block content %}
+<section class="editor-page">
+    <a class="back-link" href="{% url 'articalapp:article_list' %}">&larr; Back to articles</a>
+    <header class="editor-heading">
+        <p class="eyebrow">Your voice belongs here</p>
+        <h1>Write a new article</h1>
+        <p>Share an idea, a lesson, or a story with the Article Hub community.</p>
+    </header>
+    <form class="editor-form" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="editor-errors" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="editor-grid">
+            {% for field in form %}
+                <div class="editor-field editor-field-{{ field.name }}">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.help_text %}<span class="editor-help">{{ field.help_text }}</span>{% endif %}
+                    {% for error in field.errors %}<span class="editor-error">{{ error }}</span>{% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="editor-actions">
+            <span>Your article will be published under your account.</span>
+            <button class="primary-button" type="submit">Publish article <span aria-hidden="true">&rarr;</span></button>
+        </div>
+    </form>
+</section>
+{% endblock %}

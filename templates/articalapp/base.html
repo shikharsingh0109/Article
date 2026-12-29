@@ -1,0 +1,51 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{% block meta_description %}Independent reporting, practical ideas, and thoughtful perspectives for modern work and life.{% endblock %}">
+    <title>{% block title %}Article Hub{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'articalapp/css/style.css' %}?v=3">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav container">
+            <a class="brand" href="{% url 'articalapp:article_list' %}" aria-label="Article Hub home">
+                <span class="brand-mark">A</span>
+                <span>Article Hub</span>
+            </a>
+            <div class="nav-actions">
+                <a class="nav-link {% if request.resolver_match.url_name == 'article_list' %}active{% endif %}" href="{% url 'articalapp:article_list' %}">Stories</a>
+                {% if user.is_authenticated %}
+                    <span class="welcome">Hi, {{ user.username }}</span>
+                    <a class="nav-button" href="{% url 'articalapp:article_create' %}">Add new article</a>
+                    <form method="post" action="{% url 'articalapp:logout' %}">
+                        {% csrf_token %}
+                        <button class="nav-button" type="submit">Logout</button>
+                    </form>
+                {% else %}
+                    <a class="nav-link" href="{% url 'articalapp:login' %}">Sign in</a>
+                    <a class="nav-button nav-button-outline" href="{% url 'articalapp:article_create' %}">Add new article</a>
+                    <a class="nav-button" href="{% url 'articalapp:signup' %}">Sign up</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+    <main>
+        {% if messages %}
+            <div class="messages" role="status">
+                {% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">
+        <div class="container">Article Hub &copy; {% now "Y" %}</div>
+    </footer>
+</body>
+</html>
